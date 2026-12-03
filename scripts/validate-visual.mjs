@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import { renderVisualToSvg } from '@microsoft/fabric-visuals/headless';
 
-import { createVisualInputLoader, parseValidationRequests } from './visual-input.mjs';
+import { createVisualInputLoader, parseRenderSize, parseValidationRequests } from './visual-input.mjs';
 
 const CUSTOM_ARC_LABELS_DIAGNOSTIC = {
     severity: 'warning',
@@ -55,8 +55,9 @@ export function getVisualAuthoringDiagnostics(spec) {
     return hasAuthoredArcLabels(spec) ? [{ ...CUSTOM_ARC_LABELS_DIAGNOSTIC }] : [];
 }
 
-export async function renderVisual(spec, data) {
-    const result = await renderVisualToSvg(spec, { data });
+/** Renders a visual headlessly; `size` holds optional total `width`/`height` pixels. */
+export async function renderVisual(spec, data, size = {}) {
+    const result = await renderVisualToSvg(spec, { data, ...size });
     const diagnostics = [...result.diagnostics, ...getVisualAuthoringDiagnostics(spec)];
     const errors = diagnostics.filter((diagnostic) => diagnostic.severity === 'error');
     if (errors.length > 0) {
@@ -65,9 +66,7 @@ export async function renderVisual(spec, data) {
             .join('\n'));
     }
     if (result.renderedDataMarkCount === 0) {
-        throw new Error(
-            `Rendered ${data.rows.length} query rows without generating any visible data marks.`,
-        );
+        throw new Error(noVisibleMarksMessage(data.rows.length, result.markCountsByType));
     }
 
     return {
@@ -76,6 +75,16 @@ export async function renderVisual(spec, data) {
         markTypes: result.renderedMarkCountsByType,
         svg: result.svg,
     };
+}
+
+function noVisibleMarksMessage(rowCount, markCountsByType) {
+    const generated = Object.entries(markCountsByType)
+        .map(([type, count]) => `${type}: ${count}`)
+        .join(', ');
+    return `Rendered ${rowCount} query rows without generating any visible data marks. `
+        + (generated
+            ? `Generated but not visible: { ${generated} }.`
+            : 'No data marks were generated.');
 }
 
 export async function runValidationBatch(requests, validateRequest) {
@@ -104,7 +113,8 @@ export async function runValidationBatch(requests, validateRequest) {
 }
 
 export async function main(args = process.argv.slice(2)) {
-    const requests = parseValidationRequests(args);
+    const { size, args: requestArgs } = parseRenderSize(args);
+    const requests = parseValidationRequests(requestArgs);
     const loader = await createVisualInputLoader();
 
     let report;
@@ -114,7 +124,7 @@ export async function main(args = process.argv.slice(2)) {
                 factoryPath,
                 params,
             });
-            const summary = await renderVisual(definition.vegaLiteSpec, dataTable);
+            const summary = await renderVisual(definition.vegaLiteSpec, dataTable, size);
 
             return {
                 status: 'success',

@@ -58,6 +58,37 @@ export async function createVisualInputLoader(
     }
 }
 
+const USAGE = 'Usage: npm run validate:visual -- [--width <px>] [--height <px>] '
+    + '<query-factory.ts> [factory-params-json] '
+    + '[<query-factory.ts> [factory-params-json] ...]';
+
+/**
+ * Extracts the optional --width and --height flags (also --width=<px>) from validate:visual arguments.
+ * They set the total render size in pixels, like the container the visual fills, for every request.
+ * Returns { size, args }, where args are the remaining request arguments.
+ */
+export function parseRenderSize(args) {
+    const size = {};
+    const rest = [];
+    for (let index = 0; index < args.length; index += 1) {
+        const flag = /^--(width|height)(?:=(.*))?$/.exec(args[index]);
+        if (!flag) {
+            rest.push(args[index]);
+            continue;
+        }
+
+        const [, name, inlineValue] = flag;
+        const value = inlineValue ?? args[++index];
+        const pixels = Number(value);
+        if (value === undefined || value === '' || !Number.isInteger(pixels) || pixels < 1) {
+            throw new Error(`Expected --${name} to be a whole number of pixels, received: ${value}`);
+        }
+        size[name] = pixels;
+    }
+
+    return { size, args: rest };
+}
+
 /**
  * Parses command-line arguments into { factoryPath, params } items for visual validation.
  * Each request is one factory invocation.
@@ -65,11 +96,7 @@ export async function createVisualInputLoader(
  */
 export function parseValidationRequests(args) {
     if (args.length === 0) {
-        throw new Error(
-            'Usage: npm run validate:visual -- '
-            + '<query-factory.ts> [factory-params-json] '
-            + '[<query-factory.ts> [factory-params-json] ...]',
-        );
+        throw new Error(USAGE);
     }
 
     const requests = [];
