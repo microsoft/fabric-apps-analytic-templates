@@ -16,7 +16,7 @@ export default defineConfig(
   { ignores: ["dist", "node_modules", ".agents/**"] },
   {
     extends: [eslint.configs.recommended],
-    files: ["scripts/visual-input*.mjs", "scripts/semantic-model-query*.mjs", "scripts/validate-visual*.mjs"],
+    files: ["scripts/*.mjs"],
     languageOptions: {
       globals: globals.node,
     },

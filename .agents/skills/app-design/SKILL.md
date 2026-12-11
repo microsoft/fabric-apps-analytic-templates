@@ -46,7 +46,7 @@ progress until all queries or theme decisions are finished.
 
 Keep these principles in mind:
 - Use semantic color tokens so surfaces, text, and borders adapt correctly to light and dark mode.
-- Maintain sufficient contrast between text and backgrounds.
+- Calculate contrast in both light and dark themes after customization. Meet WCAG AA minimums: 4.5:1 for normal text, 3:1 for large text (at least 24px, or 18.67px bold), and 3:1 against adjacent colors for essential graphics and control/state indicators. Include muted text on accent surfaces and loading, error, hover, and selected states. Decorative content and disabled controls are exempt.
 - The recommended minimum text size is `text-200`. 
 - Keep spacing consistent — use the spacing tokens from the theme rather than arbitrary values.
 - Ensure all interactive elements are keyboard-accessible with visible focus indicators and appropriate disabled states.
@@ -82,7 +82,7 @@ The header/toolbar is part of the design language — not every app needs a trad
 
 - **Constrain the dashboard wrapper, not individual charts.** Apply a max-width to the outermost content wrapper that holds the dashboard. This single constraint keeps the entire layout proportional on wide monitors. If the app lacks an outer wrapper, create one.
 - **Do not constrain individual chart containers.** Let the wrapper width plus grid columns determine each chart's size naturally.
-- If the user explicitly requests full-width charts, confirm the design choice before proceeding.
+- Honor explicit requests for full-width charts.
 
 ### Dashboard Grid
 
@@ -121,9 +121,22 @@ Include a light/dark mode toggle in the app header or toolbar. Use the `useAppTh
 - **Icons**: Lucide React for UI icons.
 - **UI Components**: Prefer built-in slicers when a component supports the required app/page filtering behavior; read the `@microsoft/fabric-slicers` README for usage. Otherwise, use Radix primitives with Tailwind CSS styling, as for other interactive elements — buttons, inputs, dialogs, menus, tabs, etc.
 
+### Built-in component actions
+
+Before adding controls around a built-in component, check its documented default
+UI and actions. Reuse those actions rather than duplicating them in the layout.
+Slicers already provide a Clear action; do not add a separate Clear or Reset
+button that resets the same filter state.
+
+A page-level "Clear all filters" action is appropriate only when it resets
+multiple independent filter sources. Distinguish its scope from an individual
+slicer's Clear action.
+
 ### UI Token Rules
 
 All styling must use the design tokens defined in `src/global.css` via Tailwind utility classes. Never hardcode raw color values, pixel sizes, or font stacks — raw values are only permitted in `global.css`. Derive component-specific colors from existing semantic color tokens with `var()` or `color-mix()`, rather than adding independent fixed-color tokens. Refer to `global.css` for available tokens, their values, and expected usage.
+
+Global palette roots listed in `scripts/validate-theme.mjs` may use literal colors. Other fixed colors are allowed only when their meaning requires an exact color, documented immediately before the declaration with `/* theme-color-fixed: reason */`.
 
 Examples:
 - `bg-brand text-on-brand` — not `bg-blue-600 text-white`
@@ -145,4 +158,7 @@ Examples:
 
 Consider legibility, label/control proportions, toolbar alignment, container
 sizing, and the visual weight of repeated elements while composing the layout.
+Inspect filter controls with an active subset selected, both open and closed;
+the unfiltered initial state can hide duplicate actions. Confirm that built-in
+and app-added controls do not expose the same operation for the same scope.
 Follow AGENTS.md for required script validation and optional testing.

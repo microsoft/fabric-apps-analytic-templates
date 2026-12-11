@@ -13,6 +13,16 @@
   --color-brand-foreground: #0f6cbd;  /* brand-colored content on standard surfaces */
   --color-hover:            rgba(0, 0, 0, 0.04);  /* row/cell hover surface in DataGrid + visuals */
   --color-emphasis-foreground: #242424;  /* page and visual titles, KPI values */
+  --color-data-1: #118dff;
+  --color-data-2: #12239e;
+  --color-data-3: #e66c37;
+  --color-data-4: #6b007b;
+  --color-data-5: #e044a7;
+  --color-data-6: #744ec2;
+  --color-data-7: #a98b00;
+  --color-data-8: #d64550;
+  --color-data-9: #197278;
+  --color-data-10: #1aab40;
   --font-page-title: var(--font-heading);
   --font-page-subtitle: var(--font-base);
   --font-visual-title: var(--font-heading);
@@ -78,7 +88,7 @@
      Usage: p-*, m-*, gap-* (e.g. p-4 gap-3) */
   --spacing: 4px;
 
-  /* Font Sizes — 100-based scale 
+  /* Font Sizes — 100-based scale
      Usage: text-* (e.g. text-300, text-hero-900) */
   --text-100: 10px;
   --text-200: 12px;
@@ -139,6 +149,14 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
   .dark {
     /* Color tokens — dark theme */
     --color-background: #292929;
@@ -153,23 +171,31 @@
 
     --color-accent: #3d3d3d;
 
-    --color-destructive: #dc626d;
-    --color-destructive-foreground: #ffffff;
+    --color-destructive: #e8939b;
+    --color-destructive-foreground: #141414;
 
-    --color-success: #54b054;
-    --color-success-foreground: #ffffff;
+    --color-success: #6bbf6b;
+    --color-success-foreground: #141414;
 
     --color-border: #525252;
     --color-ring: #479ef5;
 
     --color-brand:            #115ea3;
-    --color-brand-foreground: #479ef5;
+    --color-brand-foreground: #70b3f7;
     --color-hover:            rgba(255, 255, 255, 0.09);
     --color-emphasis-foreground: #ffffff;
+    --color-data-1: #54adff;
+    --color-data-2: #5265ff;
+    --color-data-3: #ff823b;
+    --color-data-4: #b25bd4;
+    --color-data-5: #ff61c5;
+    --color-data-6: #9261ff;
+    --color-data-7: #f2c700;
+    --color-data-8: #e04854;
+    --color-data-9: #108991;
+    --color-data-10: #00d98a;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }

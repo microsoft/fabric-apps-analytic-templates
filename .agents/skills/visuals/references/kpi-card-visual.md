@@ -16,7 +16,7 @@ an app.
 Import `KpiCard` and its types from `@microsoft/fabric-visuals`.
 
 Follow [query-design](../../query-design/SKILL.md) for measure selection, grain,
-and data preparation, and [DataTable](data-table.md) for column metadata and rows.
+and data preparation, and [Data Format](../SKILL.md#data-format) for column metadata and rows.
 
 ### Validation
 
