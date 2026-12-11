@@ -145,11 +145,16 @@ Group query files by page or domain under `src/queries/`. Each component uses th
 
 ### Visual validation
 
-Run `npm run validate:visual -- <query-factory.ts> [factory-params-json] [<query-factory.ts> [factory-params-json] ...]` for each new or affected single-table VegaVisual factory or embedded KPI Vega chart. Batch ready factories in one command per slice, including the initial slice, and mount the passing ones without waiting for unrelated work. Correct only failed factories. Do not pipe the command through anything that can hide a nonzero exit status. `validate:visual` checks at most the first 1,000 rows of each query result.
+Run `npm run validate:visual -- [--width <px>] [--height <px>] <query-factory.ts> [factory-params-json] [<query-factory.ts> [factory-params-json] ...]` for each new or affected single-table VegaVisual factory or embedded KPI Vega chart. Use `--width`/`--height` to render at the visual's layout size in pixels. Batch ready factories in one command per slice, including the initial slice, and mount the passing ones without waiting for unrelated work. Correct only failed factories. Do not pipe the command through anything that can hide a nonzero exit status. `validate:visual` checks at most the first 1,000 rows of each query result.
 
 Cover parameter variants that change query structure, output shape, or rendering behavior, not every combination of filter values. Within the current task, reuse a passing result while its query, metadata, spec, source context, and relevant parameters remain unchanged. Layout-only edits do not require repeating data/render validation. Keep `run-dax-query` semantic checks and `validate:visual` rendering checks; these are distinct gates, not a reason to run additional connector probes.
 
 Do not pass spec-less KPI factories to `validate:visual` or invent a dummy spec. Follow the [KPI card guidance](.agents/skills/visuals/references/kpi-card-visual.md) for its data contracts.
+
+## Theme validation
+
+After changing CSS color tokens, run `npm run validate:theme` and resolve diagnostics;
+lint/build do not include it. Follow [app-design's UI Token Rules](.agents/skills/app-design/SKILL.md#ui-token-rules).
 
 ## Optional testing follow-up
 

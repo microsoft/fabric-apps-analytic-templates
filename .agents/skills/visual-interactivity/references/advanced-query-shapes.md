@@ -95,6 +95,9 @@ measure's intended behavior.
 
 ## Top N highlight targets
 
+A Top N slicer filter is an ordinary compiled filter; this section applies only
+when the target query itself uses `TOPN`.
+
 Cross-filtering may change which groups make the Top N. Cross-highlighting must
 keep the baseline's groups. Do not rerun `TOPN` under highlight filters: a
 displayed group can drop out of that ranking even though it has a highlighted

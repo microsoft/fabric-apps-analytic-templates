@@ -29,13 +29,13 @@ Axis labels and titles follow `foregroundSecondary` and `foreground` from the th
 
 ### Chart container sizing
 
-Every Vega-Lite spec should set `width: "container"` and `height: "container"` — including pie/donut charts.
+Every single or layered Vega-Lite spec should set `width: "container"` and `height: "container"` — including pie/donut charts. Multi-view specs (`facet`, a row/column `repeat`, `concat`/`hconcat`/`vconcat`, or a `facet`/`row`/`column` encoding) can't fit a container; set an explicit numeric `width` and `height` for each panel instead.
 
 ### Chart container height chain
 
 Charts must fill their cell's visible height — no dead space, no cropping. This requires a **complete height chain** from the grid/flex cell down to the chart:
 
-1. **Grid/flex cell** → provides the height
+1. **Grid/flex cell** → provides a definite height, not just `min-height`
 2. **VegaVisual / DataGrid root** → `containerRootClassName` controls grid/flex placement and whole-frame sizing
 3. **VisualContainer card and body** → fill the root and size the visual
 
@@ -43,7 +43,7 @@ For React, place self-framing visuals directly in the grid and put span and heig
 
 If a chart appears squished, trace the height chain upward — typically a missing `h-full` on an intermediate wrapper.
 
-Do not wrap `<VegaVisual>` in a fixed-height container.
+Do not wrap `<VegaVisual>` in an extra fixed-height container; it crops the visual. Put the height on the grid/flex cell or `containerRootClassName` instead.
 
 ### `minHeight` vs `height` for chart containers
 
@@ -60,7 +60,9 @@ Use layout-aware checks:
 
 ### Chart titles
 
-Do NOT put titles in the Vega-Lite spec `title` property or hand-roll a heading element. Pass the title through the visual's `header={{ title, subtitle }}` prop (see the [visuals skill](../../visuals/SKILL.md#visualcontainer-defaults-for-every-visual)).
+- **Self-framing visual:** use `header={{ title, subtitle }}`, not a Vega-Lite spec `title` or a separate heading.
+- **Hand-authored `VisualContainer`:** put `header` on the container and set `chromeless` on the inner visual (see [container framing](../../visuals/references/visual-container.md#wrapping-a-visual-yourself)).
+
 - The title should summarize what the chart shows in plain language (e.g., "Monthly Revenue by Region", "Top 10 Products by Units Sold").
 - Derive the title from the data fields and the intent of the visualization — do not use generic titles like "Chart" or "Bar Chart".
 - If the user provides a title, use it as-is. Otherwise, infer a good title from the query and encodings.
@@ -73,7 +75,7 @@ For standalone charts (no card wrapper), set the `chromeless` prop on the visual
 
 ## Named Styles
 
-The base theme includes named styles that marks can opt into via the `style` property in the spec. See `formatting.md` for the label styles (`labelCallout`, `labelSubtitle`, `labelVertical`, `labelHorizontal`).
+The base theme includes named styles that marks can opt into via the `style` property in the spec. See [label styles](../../visuals/references/formatting.md#named-styles) for `labelCallout`, `labelSubtitle`, `labelVertical`, and `labelHorizontal`.
 
 Additional mark-type styles:
 

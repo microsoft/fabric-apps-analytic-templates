@@ -14,7 +14,7 @@ This file covers manager configuration, source binding, and target capabilities.
 | Filter a measures-only, columns-only, multiple-base, or Top N query, or one with an outer filter context | [Advanced query shapes](advanced-query-shapes.md) |
 | Keep a provided DataGrid total aligned with local filters, including a managed grid | [Filter-aware grid totals](filter-aware-grid-totals.md) |
 | Change DAX or a spec from other runtime state | [Query factories](query-factories.md#structural-variants) |
-| Publish predicates from a custom control | The installed Interaction Manager package README: sets, ranges, BLANK, dates, text |
+| Publish predicates from a custom control | The installed Interaction Manager package README: sets, ranges, BLANK, dates, text, Top N |
 
 Prefer native Vega-Lite behavior for styling that is entirely local to one chart. Route selections that affect other visuals through the Interaction Manager.
 
@@ -30,15 +30,15 @@ import {
 } from "@microsoft/fabric-interaction-manager";
 import type {
     InteractionConfiguration,    // { semanticModelId: string; fields: Record<string, InteractionField>; components: Record<string, InteractionComponent>; rules?: InteractionRule[] }
-    InteractionField,            // { table: string; column: string; dataType: "string" | "number" | "boolean" | "date" | "datetime" }
-    InteractionComponent,        // { kind?: "visual" | "grid" | "slicer" | "custom"; selectableFields?: string[]; sourceEffect?: "filter" | "auto"; canFilter?: boolean; canHighlight?: boolean; receivesInteractionsByDefault?: boolean }
+    InteractionField,            // { table: string; column: string; dataType: "string" | "number" | "boolean" | "date" | "datetime"; groupOnKeys?: string[] } | { kind: "measure"; table: string; measure: string }
+    InteractionComponent,        // { kind?: "visual" | "grid" | "slicer" | "custom"; selectableFields?: string[]; rankingFields?: string[]; sourceEffect?: "filter" | "auto"; canFilter?: boolean; canHighlight?: boolean; receivesInteractionsByDefault?: boolean }
     InteractionRule,             // { sourceId: string; targetId: string; targetEffect: "filter" | "highlight" | "none" }
     ManagedQueryFactoryParams,   // { interactionFilters?: readonly string[] }
     InteractionTargetLoadContext,// { isCrossHighlightActive: boolean; compiledFilters: CompiledDaxFilters }
     CompiledDaxFilters,          // getFilters(mode: "baseline" | "highlight"): readonly string[]
     InteractionTargetData,       // DataTable | { all: DataTable; highlighted: DataTable }
     ManagedTargetLoadState,      // loading | ready | refreshing | refresh-error (retained data and error) | error (no data)
-    ManagedInteractionSource,    // { selections; selectableFields; onInteraction; error?: Error }
+    ManagedInteractionSource,    // { selections; selectableFields; groupOnKeys; onInteraction; error?: Error }
 } from "@microsoft/fabric-interaction-manager";
 
 // React entry.
@@ -46,7 +46,7 @@ import {
     InteractionManagerProvider,  // <InteractionManagerProvider manager={manager}>
     useManagedInteractionSource, // (sourceId: string) => ManagedInteractionSource
     useManagedInteractionTarget, // (targetId: string, loader: (context: InteractionTargetLoadContext) => Promise<InteractionTargetData>) => ManagedTargetLoadState
-    useInteractionManager,       // () => InteractionManager; call .clearAll() to reset every source
+    useInteractionManager,       // () => InteractionManager; call .clearAll() to reset every source; .getIdentityFields(fieldIds) appends group-on keys
 } from "@microsoft/fabric-interaction-manager/react";
 
 // Template helpers.
@@ -70,7 +70,9 @@ When writing the configuration for a template page:
 
 - Set `semanticModelId` to the one semantic model whose fields this manager configures.
 - Key `fields` by the bracket-free column aliases in query results, and map each to its model table, column, and data type.
-- List each source's `selectableFields` explicitly; an omitted list means every configured field. Keep those columns, with their raw model values rather than formatted labels, in the source's data even when hidden.
+- Configure `groupOnKeys` on every field whose column appears in schema-discovery's `group_on_keys`; see [Group-on keys](#group-on-keys).
+- List each source's `selectableFields` explicitly; an omitted list means every configured column. Keep those columns, with their raw model values rather than formatted labels, in the source's data even when hidden.
+- For a Top N or Bottom N source, list its ranking measures or numeric columns in `rankingFields`. Offer only a few metrics that answer distinct questions, such as **Total revenue** and **Average sale amount**, and prefer a model measure over an equivalent column aggregation.
 - Use `kind: "visual"` for charts, `"grid"` for `DataGrid`, and `"slicer"` for slicers. Set `canHighlight` on each visual as described in [Coordinated visuals](#coordinated-visuals).
 - For `kind: "custom"` components, including target-only KPIs, explicitly set `sourceEffect` (`"filter"` or `"auto"`), `canFilter`, and `canHighlight`; custom components have no defaults for these three properties.
 
@@ -94,9 +96,34 @@ const source = useManagedInteractionSource("salesChart");
 - Slicers only report selections: pass `source.onInteraction` and render `source.error`. Slicers that report interactions reject JavaScript `Date` values, so pass dates as the strings the model returns.
 - Clear one source by passing `[{ action: "clear" }]` to its `onInteraction`, or every source with `useInteractionManager().clearAll()`. Controlled components update without raising selection events.
 
+Slicers provide their own selection controls and Clear action, emitting changes
+through `onInteraction`. Host-owned filtering requires event wiring, not
+additional reset UI: route the built-in Clear event through `source.onInteraction`
+for managed interactions, or the host's event handler for unmanaged filtering.
+Do not add an equivalent Clear button for the same filter scope. Follow the
+consuming template's app-design guidance for reset UI ownership.
+
 Load every component that receives interactions with `useQueryFactoryTarget`; see [Query factories](query-factories.md). A shared chart or grid wrapper binds both hooks and passes the source props; render target-only components through a separate path.
 
 A component is target-only when its rows have no selectable identities, such as a measures-only grid, or when the user asks for it. Register it with `selectableFields: []`, load it as a target, and render it without source props as shown in [Query factories](query-factories.md#load-the-target).
+
+### Group-on keys
+
+Columns in schema-discovery's `group_on_keys` are identified by their keys rather than by value alone (two employees named Sam Lee are distinct items). Declare each key field and set `groupOnKeys` to exactly the keys listed there, without adding the column itself, so the manager selects and filters by key:
+
+```ts
+fields: {
+    Name: { table: "Employee", column: "Name", dataType: "string", groupOnKeys: ["EmployeeID"] },
+    EmployeeID: { table: "Employee", column: "EmployeeID", dataType: "number" },
+},
+components: {
+    employees: { kind: "visual", selectableFields: ["Name"] },
+},
+```
+
+- Put the displayed field in `selectableFields`; the manager appends its keys automatically. Include all key columns in each source's data under their field IDs, hidden in grids.
+- Slicers: use `const manager = useInteractionManager();` and pass `keyColumns={manager.getIdentityFields(["Name"])}`.
+- Charts: set `groupOnKeys={source.groupOnKeys}` on `VegaVisual` so items sharing a value render as separate categories.
 
 ## Coordinated visuals
 

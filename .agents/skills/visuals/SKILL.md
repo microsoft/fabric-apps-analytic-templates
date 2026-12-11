@@ -32,16 +32,14 @@ The visual components and data contracts are provided by four packages. **Always
 | `@microsoft/fabric-slicers` | `DropdownSlicer`, `ListSlicer`, `DateSlicer`, `RangeSlicer` | `import { DropdownSlicer } from "@microsoft/fabric-slicers"` |
 | `@microsoft/fabric-visuals-core` | `isDataTable`, `convertDataTableToRows`, design tokens | `import { isDataTable } from "@microsoft/fabric-visuals-core"` |
 
-The `DataTable` type (used by both components) is defined in `@microsoft/fabric-visuals-core` and re-exported by the visual packages' type definitions.
+Use the exported `DataTable` and `ColumnDef` types from `@microsoft/fabric-visuals-core` as the source of truth.
 
 ## Data Format
 
-The chart and data grid components share a unified `data` prop of type `DataTable` (from `@microsoft/fabric-visuals-core`). This structured format carries column metadata (`displayName`, `format`, `semanticType`) that the components use for axis titles, grid headers, number formatting, and tooltips.
+Pass a `DataTable` to the chart or grid's `data` prop. It contains `columns` and row-major `rows`; each row's values align positionally with `columns` and may be `null`. Column metadata supplies axis titles, grid headers, number formatting, and tooltips.
 
 `KpiCard` takes scalar callout values and optional chart/reference tables, not a
 card-level `data` prop. Follow the [KPI card reference](references/kpi-card-visual.md).
-
-**Using `DataTable`**: Pass a `DataTable` via the `data` prop. The visual uses its column metadata for formatting, axis titles, and tooltips.
 
 **From a query result**: the pack copies in `toDataTable()` at
 `src/lib/to-data-table.ts` relative to the frontend, which merges a query's table with the
@@ -71,6 +69,14 @@ import type { DataTable } from "@microsoft/fabric-visuals-core";
 // when the theme changes (e.g. dark-mode toggle adds/removes the .dark class).
 const theme = useCssTheme();
 
+const dataTable: DataTable = {
+    columns: [
+        { name: "month", displayName: "Month" },
+        { name: "orders", displayName: "Orders", format: "#,0" },
+    ],
+    rows: [["January", 125], ["February", null]],
+};
+
 // Charts — pass a DataTable and Vega-Lite spec
 <VegaVisual spec={vegaLiteSpec} data={dataTable} theme={theme} />
 
@@ -97,8 +103,6 @@ mark, encoding and field shapes.
 
 Follow the consuming app's visual validation instructions. Type checks or spec
 shape checks alone do not prove that the visual renders meaningful marks.
-
-For the `DataTable` schema and `ColumnDef` fields, see [references/data-table.md](references/data-table.md).
 
 ## Formatting & Theme
 
@@ -155,7 +159,7 @@ After completing each single-table VegaVisual query factory or KPI embedded
 Vega-chart factory, and before UX design, `src/global.css`, or component work, run:
 
 ```sh
-npm run validate:visual -- <query-factory.ts> [factory-params-json] [<query-factory.ts> [factory-params-json] ...]
+npm run validate:visual -- [--width <px>] [--height <px>] <query-factory.ts> [factory-params-json] [<query-factory.ts> [factory-params-json] ...]
 ```
 
 Repeat factory paths for relevant parameter variants; validate completed factories
@@ -165,6 +169,9 @@ renders headlessly, fails on zero visible marks, and checks at most the first
 1,000 rows. Do not broaden its input contract to inline rows or several named
 tables. Use browser checks for flows outside that contract. Do not proceed until
 required results pass.
+
+`--width` and `--height` render every factory in the command in a container of that
+size in pixels, as the visual's layout slot would. Pass the size the visual will occupy.
 
 Spec-less KPI callout, change and custom-region factories cannot use this
 Vega validator. Follow the shared KPI reference's DAX validation and rendered-card

@@ -15,7 +15,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createServer } from 'vite';
 
 import { toDataTable } from '../src/lib/to-data-table.ts';
-import { createVisualInputLoader, findFactoryExport, parseValidationRequests } from './visual-input.mjs';
+import { createVisualInputLoader, findFactoryExport, parseRenderSize, parseValidationRequests } from './visual-input.mjs';
 
 vi.mock('vite', () => ({ createServer: vi.fn() }));
 
@@ -50,6 +50,17 @@ describe('visual input', () => {
         for (const params of ['not-json', 'null', '[]', '1', '"text"']) {
             expect(() => parseValidationRequests(['revenue.ts', params]))
                 .toThrow('Invalid parameters for revenue.ts');
+        }
+    });
+
+    it('extracts render-size flags from anywhere in the arguments', () => {
+        expect(parseRenderSize(['--width', '800', 'revenue.ts', '--height=400', '{"period":"monthly"}'])).toEqual({
+            size: { width: 800, height: 400 },
+            args: ['revenue.ts', '{"period":"monthly"}'],
+        });
+        expect(parseRenderSize(['revenue.ts'])).toEqual({ size: {}, args: ['revenue.ts'] });
+        for (const flags of [['--width', '0'], ['--width=12.5'], ['--height', 'tall'], ['--height'], ['--width=']]) {
+            expect(() => parseRenderSize([...flags, 'revenue.ts'])).toThrow('to be a whole number of pixels');
         }
     });
 

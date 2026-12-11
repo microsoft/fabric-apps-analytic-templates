@@ -124,7 +124,7 @@ Any cluster of related interactive elements — form fields, filter panels, tool
 
 - **Radius**: match the app's radius scale — `rounded-md`, `rounded-lg`, `rounded-full` are all valid
 - **Height scale**: pick from ~24px (`h-6`), ~32px (`h-8`), ~36px (`h-9`), ~40px (`h-10`) — align with the app's density
-- **Variants to support**: primary (default), secondary, destructive, outline, ghost, link — at minimum
+- **Variants**: implement only the needed subset of primary (default), secondary, destructive, outline, ghost, and link
 - **Smart padding**: reduce horizontal padding when only an icon is present (`has-[>svg]:px-*`)
 - **Typography**: match the form text scale chosen for the app
 
@@ -168,7 +168,7 @@ These are often left unstyled — don't. They should match the aesthetic directi
 - **Variants**: filled (items against `bg-muted`) or line (underline indicator) — pick what fits the design
 - **Active indicator**: filled uses `bg-background shadow-xs`; line uses a pseudo-element underline
 - **Typography**: `text-300 font-medium`, inactive color at reduced opacity (`text-foreground/60`)
-- **Orientation**: support both horizontal and vertical when using Radix Tabs
+- **Orientation**: configure only the orientation the layout needs, preserving Radix keyboard behavior
 
 ### Dialogs / Modals
 

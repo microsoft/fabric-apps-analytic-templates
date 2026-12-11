@@ -71,6 +71,11 @@ SUMMARIZECOLUMNS(
 ORDER BY 'Product'[Category]
 ```
 
+The comment marker leaves the base `.dax` query valid and directly executable
+without substitution. Keep it exactly as shown: do not replace it with a no-op
+`FILTER(...)` expression or append a comma; the `"beforeMeasures"` helper supplies
+the filter separators.
+
 Keep the DAX in the factory's `.dax` file and insert the filters with the
 shipped, tested marker helper:
 
