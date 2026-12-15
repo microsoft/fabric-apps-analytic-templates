@@ -94,6 +94,13 @@ const source = useManagedInteractionSource("salesChart");
 - Slicers only report selections: pass `source.onInteraction` and render `source.error`. Slicers that report interactions reject JavaScript `Date` values, so pass dates as the strings the model returns.
 - Clear one source by passing `[{ action: "clear" }]` to its `onInteraction`, or every source with `useInteractionManager().clearAll()`. Controlled components update without raising selection events.
 
+Slicers provide their own selection controls and Clear action, emitting changes
+through `onInteraction`. Host-owned filtering requires event wiring, not
+additional reset UI: route the built-in Clear event through `source.onInteraction`
+for managed interactions, or the host's event handler for unmanaged filtering.
+Do not add an equivalent Clear button for the same filter scope. Follow the
+consuming template's app-design guidance for reset UI ownership.
+
 Load every component that receives interactions with `useQueryFactoryTarget`; see [Query factories](query-factories.md). A shared chart or grid wrapper binds both hooks and passes the source props; render target-only components through a separate path.
 
 A component is target-only when its rows have no selectable identities, such as a measures-only grid, or when the user asks for it. Register it with `selectableFields: []`, load it as a target, and render it without source props as shown in [Query factories](query-factories.md#load-the-target).

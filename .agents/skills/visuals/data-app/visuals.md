@@ -9,7 +9,7 @@ After completing each single-table VegaVisual query factory or KPI embedded
 Vega-chart factory, and before UX design, `src/global.css`, or component work, run:
 
 ```sh
-npm run validate:visual -- <query-factory.ts> [factory-params-json] [<query-factory.ts> [factory-params-json] ...]
+npm run validate:visual -- [--width <px>] [--height <px>] <query-factory.ts> [factory-params-json] [<query-factory.ts> [factory-params-json] ...]
 ```
 
 Repeat factory paths for relevant parameter variants; validate completed factories
@@ -19,6 +19,9 @@ renders headlessly, fails on zero visible marks, and checks at most the first
 1,000 rows. Do not broaden its input contract to inline rows or several named
 tables. Use browser checks for flows outside that contract. Do not proceed until
 required results pass.
+
+`--width` and `--height` render every factory in the command in a container of that
+size in pixels, as the visual's layout slot would. Pass the size the visual will occupy.
 
 Spec-less KPI callout, change and custom-region factories cannot use this
 Vega validator. Follow the shared KPI reference's DAX validation and rendered-card

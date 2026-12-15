@@ -96,7 +96,7 @@ Each channel maps to an encoding object `{ field, ... }`:
 | `type` | `quantitative`, `nominal`, `ordinal`, `temporal` | Override inferred type (rarely needed) |
 | `aggregate` | `count`, `sum`, `average` | Force aggregation |
 | `sortOrder` | `ascending`, `descending` | Sort direction |
-| `sortBy` | channel name (e.g. `"y"`) or field | Sort category by another measure |
+| `sortBy` | `"x"`, `"y"`, `"color"`, or a JSON-encoded value-order array | Sort by a channel or explicit value order; not a column name |
 | `scheme` | Vega scheme name (e.g. `viridis`, `redblue`) | Color scheme for `color` channel |
 
 You usually don't need `type`, `aggregate`, or `sortOrder` — they're inferred from the semantic type. Set them only with specific intent.

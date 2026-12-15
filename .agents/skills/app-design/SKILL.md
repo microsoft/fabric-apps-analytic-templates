@@ -121,6 +121,17 @@ Include a light/dark mode toggle in the app header or toolbar. Use the `useAppTh
 - **Icons**: Lucide React for UI icons.
 - **UI Components**: Prefer built-in slicers when a component supports the required app/page filtering behavior; read the `@microsoft/fabric-slicers` README for usage. Otherwise, use Radix primitives with Tailwind CSS styling, as for other interactive elements — buttons, inputs, dialogs, menus, tabs, etc.
 
+### Built-in component actions
+
+Before adding controls around a built-in component, check its documented default
+UI and actions. Reuse those actions rather than duplicating them in the layout.
+Slicers already provide a Clear action; do not add a separate Clear or Reset
+button that resets the same filter state.
+
+A page-level "Clear all filters" action is appropriate only when it resets
+multiple independent filter sources. Distinguish its scope from an individual
+slicer's Clear action.
+
 ### UI Token Rules
 
 All styling must use the design tokens defined in `src/global.css` via Tailwind utility classes. Never hardcode raw color values, pixel sizes, or font stacks — raw values are only permitted in `global.css`. Derive component-specific colors from existing semantic color tokens with `var()` or `color-mix()`, rather than adding independent fixed-color tokens. Refer to `global.css` for available tokens, their values, and expected usage.
@@ -145,4 +156,7 @@ Examples:
 
 Consider legibility, label/control proportions, toolbar alignment, container
 sizing, and the visual weight of repeated elements while composing the layout.
+Inspect filter controls with an active subset selected, both open and closed;
+the unfiltered initial state can hide duplicate actions. Confirm that built-in
+and app-added controls do not expose the same operation for the same scope.
 Follow AGENTS.md for required script validation and optional testing.

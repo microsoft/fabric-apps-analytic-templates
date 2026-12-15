@@ -78,7 +78,7 @@
      Usage: p-*, m-*, gap-* (e.g. p-4 gap-3) */
   --spacing: 4px;
 
-  /* Font Sizes — 100-based scale 
+  /* Font Sizes — 100-based scale
      Usage: text-* (e.g. text-300, text-hero-900) */
   --text-100: 10px;
   --text-200: 12px;
@@ -139,6 +139,14 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
   .dark {
     /* Color tokens — dark theme */
     --color-background: #292929;
@@ -167,9 +175,7 @@
     --color-hover:            rgba(255, 255, 255, 0.09);
     --color-emphasis-foreground: #ffffff;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }

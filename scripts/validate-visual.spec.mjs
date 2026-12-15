@@ -174,6 +174,16 @@ describe('visual validation', () => {
         }
     });
 
+    it('reports which data marks were generated when none are visible', async () => {
+        await expect(renderVisual({ ...spec, mark: { type: 'bar', opacity: 0 } }, data)).rejects.toThrow(new Error(
+            'Rendered 2 query rows without generating any visible data marks. '
+                + 'Generated but not visible: { rect: 2 }.',
+        ));
+        await expect(renderVisual(spec, { ...data, rows: [] })).rejects.toThrow(new Error(
+            'Rendered 0 query rows without generating any visible data marks. No data marks were generated.',
+        ));
+    });
+
     it('surfaces real Fabric compilation failures', async () => {
         await expect(renderVisual({
             ...spec,
@@ -219,7 +229,8 @@ describe('visual validation', () => {
                 stdout: '',
                 stderr: `${JSON.stringify({
                     status: 'error',
-                    error: 'Usage: npm run validate:visual -- <query-factory.ts> [factory-params-json] '
+                    error: 'Usage: npm run validate:visual -- [--width <px>] [--height <px>] '
+                        + '<query-factory.ts> [factory-params-json] '
                         + '[<query-factory.ts> [factory-params-json] ...]',
                 }, null, 2)}\n`,
             });
@@ -286,7 +297,8 @@ describe('validation command', () => {
                 { status: 'error', factoryPath: 'broken.ts', params: { period: 'yearly' }, error: 'Query unavailable' },
                 {
                     status: 'error', factoryPath: 'invisible.ts', params: undefined,
-                    error: 'Rendered 2 query rows without generating any visible data marks.',
+                    error: 'Rendered 2 query rows without generating any visible data marks. '
+                        + 'Generated but not visible: { rect: 2 }.',
                 },
                 successResult(undefined),
             ],
@@ -297,6 +309,23 @@ describe('validation command', () => {
         expect(log).not.toHaveBeenCalled();
         expect(error).toHaveBeenCalledExactlyOnceWith(JSON.stringify(report, null, 2));
         expect(process.exitCode).toBe(1);
+    });
+
+    it('renders every factory at the requested width and height', async () => {
+        const loader = mockLoader();
+        vi.mocked(headless.renderVisualToSvg).mockClear();
+        vi.spyOn(console, 'log').mockImplementation(() => {});
+        process.exitCode = undefined;
+        await main(['--width', '640', 'revenue.ts', '--height=360', 'trend.ts']);
+
+        expect(loader.load.mock.calls).toEqual([
+            [{ factoryPath: 'revenue.ts', params: undefined }],
+            [{ factoryPath: 'trend.ts', params: undefined }],
+        ]);
+        expect(vi.mocked(headless.renderVisualToSvg).mock.calls).toEqual([
+            [spec, { data, width: 640, height: 360 }],
+            [spec, { data, width: 640, height: 360 }],
+        ]);
     });
 
     it('propagates cleanup failures instead of printing a successful report', async () => {

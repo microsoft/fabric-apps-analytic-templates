@@ -89,7 +89,7 @@ export function EmptyStatePreview() {
                                     onClick={() => setActive(i)}
                                     aria-label={`Show ${tab.label} preview`}
                                     aria-pressed={active === i}
-                                    className="relative h-5 w-[72px] overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    className="relative h-5 w-18 overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     <span
                                         className={`absolute inset-0 rounded-2xl transition-colors duration-300 ${
@@ -142,11 +142,11 @@ export function EmptyStatePreview() {
                 </div>
 
                 {/* Marketing text + CTA below the preview */}
-                <div className="mt-[40px]">
-                    <h2 className="font-heading font-semibold text-400 leading-[24px] text-foreground m-0">
+                <div className="mt-10">
+                    <h2 className="font-heading font-semibold text-400 leading-400 text-foreground m-0">
                         Hello world
                     </h2>
-                    <p className="font-base text-300 leading-300 text-foreground m-0 mt-2 max-w-[518px]">
+                    <p className="font-base text-300 leading-300 text-foreground m-0 mt-2 max-w-128">
                         This is a blank data app template, with built-in skills and capabilities
                         for visual analytics and data decision-making.
                     </p>
@@ -329,10 +329,10 @@ function SurfaceSkeleton({
 
 // Visuals use the foreground dark grey for marks rather than the brand
 // blue, to read as a quiet, neutral skeleton.
-const BRAND = "var(--color-foreground)";
+const FOREGROUND = "var(--color-foreground)";
 const MUTED_FG = "var(--color-muted-foreground)";
 
-/** Faint area chart silhouette with a baseline grid. */
+/** Faint area chart silhouette. */
 function AreaChartGhost({ delay = 0 }: { delay?: number }) {
     const linePath =
         "M0 140 C 60 130, 110 90, 170 95 S 280 70, 340 80 S 470 30, 540 55 S 660 110, 720 70 L 800 50";
@@ -347,28 +347,16 @@ function AreaChartGhost({ delay = 0 }: { delay?: number }) {
         >
             <defs>
                 <linearGradient id="ghost-area-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={BRAND} stopOpacity="0.22" />
-                    <stop offset="100%" stopColor={BRAND} stopOpacity="0" />
+                    <stop offset="0%" stopColor={FOREGROUND} stopOpacity="0.22" />
+                    <stop offset="100%" stopColor={FOREGROUND} stopOpacity="0" />
                 </linearGradient>
             </defs>
-
-            {[40, 80, 120, 160].map((y) => (
-                <line
-                    key={y}
-                    x1="0"
-                    x2="800"
-                    y1={y}
-                    y2={y}
-                    stroke="transparent"
-                    strokeWidth="0"
-                />
-            ))}
 
             <AreaFillPulse areaPath={areaPath} delay={delay} />
             <motion.path
                 d={linePath}
                 fill="none"
-                stroke={BRAND}
+                stroke={FOREGROUND}
                 strokeOpacity="0.45"
                 strokeWidth="2"
                 strokeLinecap="round"
@@ -414,7 +402,7 @@ function BarChartGhost({ delay = 0 }: { delay?: number }) {
                         y={118 - h}
                         height={h}
                         rx="4"
-                        fill={BRAND}
+                        fill={FOREGROUND}
                         fillOpacity="0.4"
                         initial={{ scaleY: 0, opacity: 0 }}
                         animate={{ scaleY: 1, opacity: 1 }}
@@ -526,7 +514,7 @@ function MapGhost({ delay = 0 }: { delay?: number }) {
                         cx={m.cx}
                         cy={m.cy}
                         r={m.r}
-                        fill={BRAND}
+                        fill={FOREGROUND}
                         fillOpacity={m.opacity}
                         initial={{ scale: 0, opacity: 0 }}
                         animate={{ scale: 1, opacity: m.opacity }}
@@ -565,7 +553,7 @@ function SparklineGhost({
                 <motion.path
                     d={path}
                     fill="none"
-                    stroke={BRAND}
+                    stroke={FOREGROUND}
                     strokeOpacity="0.7"
                     strokeWidth="2"
                     strokeLinecap="round"
@@ -583,20 +571,20 @@ function SparklineGhost({
 function ListGhost({ delay = 0 }: { delay?: number }) {
     const rows = [0.95, 0.82, 0.9, 0.78, 0.86, 0.72, 0.92, 0.8, 0.88];
     return (
-        <div className="flex h-full flex-col justify-between py-[2px]">
+        <div className="flex h-full flex-col justify-between py-0.5">
             {rows.map((w, i) => (
                 <motion.div
                     key={i}
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.4, ease: "easeOut", delay: delay + i * 0.04 }}
-                    className="flex items-center gap-[6px]"
+                    className="flex items-center gap-1.5"
                 >
                     <div
-                        className="h-[6px] flex-1 rounded-full bg-foreground/[0.12]"
+                        className="h-1.5 flex-1 rounded-full bg-foreground/[0.12]"
                         style={{ maxWidth: `${w * 100}%` }}
                     />
-                    <div className="h-[6px] w-6 rounded-full bg-foreground/[0.35]" />
+                    <div className="h-1.5 w-6 rounded-full bg-foreground/[0.35]" />
                 </motion.div>
             ))}
         </div>
@@ -640,9 +628,9 @@ function FormGhost({ delay = 0 }: { delay?: number }) {
                 transition={{ duration: 0.4, ease: "easeOut", delay: delay + 0.4 }}
                 className="flex items-center justify-end gap-3"
             >
-                <div className="h-5 w-[72px] rounded-2xl bg-foreground/[0.12]" />
+                <div className="h-5 w-18 rounded-2xl bg-foreground/[0.12]" />
                 <div
-                    className="h-5 w-[72px] rounded-2xl"
+                    className="h-5 w-18 rounded-2xl"
                     style={{
                         background:
                             "color-mix(in srgb, var(--color-foreground) 55%, var(--color-background))",
@@ -692,7 +680,7 @@ function MarkerRipple({
             cx={m.cx}
             cy={m.cy}
             r={m.r * 2.4}
-            fill={BRAND}
+            fill={FOREGROUND}
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: [0, 0.18, 0], scale: [0.6, 1.4, 1.8] }}
             transition={{
