@@ -27,10 +27,7 @@ For custom app themes, define all ten categorical colors (`--color-data-1` throu
 
 ### Custom Data Color Accessibility
 
-When choosing custom colors for data series, ensure adjacent colors remain easily distinguishable:
-
-- **Alternating contrast**: Alternate contrast ratios against the background by approximately ±2 (e.g., 7:1, 5:1, 3:1) so neighboring series never blend together.
-- **Minimum contrast**: Every data color must maintain at least a **3:1 contrast ratio** against the chart background.
+When choosing custom series colors, calculate contrast ratios in both light and dark themes. Check every essential mark or its outline for at least **3:1 contrast** against the chart background and any touching series.
 
 ## Chart-Specific Rules
 

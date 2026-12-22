@@ -180,6 +180,7 @@ Before writing DAX for the current visual batch, form a compact plan containing:
 - every requested output field;
 - the exact source for each field: a fully qualified grouping/label column, an exact shipped
   measure name for every business value, or an explicit literal;
+- all group-on keys from `group_on_keys` for each grouping, label, and filter column;
 - exact filters and values, including the ones the request implies rather than names;
 - relevant relationship path;
 - expected output columns and row shape;

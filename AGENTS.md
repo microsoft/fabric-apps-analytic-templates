@@ -151,6 +151,11 @@ Cover parameter variants that change query structure, output shape, or rendering
 
 Do not pass spec-less KPI factories to `validate:visual` or invent a dummy spec. Follow the [KPI card guidance](.agents/skills/visuals/references/kpi-card-visual.md) for its data contracts.
 
+## Theme validation
+
+After changing CSS color tokens, run `npm run validate:theme` and resolve diagnostics;
+lint/build do not include it. Follow [app-design's UI Token Rules](.agents/skills/app-design/SKILL.md#ui-token-rules).
+
 ## Optional testing follow-up
 
 Validation scripts such as `validate:visual` remain part of implementation;

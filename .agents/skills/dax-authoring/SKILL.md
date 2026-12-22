@@ -46,6 +46,8 @@ description: >
 - Run DAX through `run-dax-query`, not `npx rayfin connector invoke`; `run-dax-query` runs Rayfin CLI
   calls one at a time.
 - Use fully-qualified `'Table'[Column]` for column references
+- Whenever grouping or filtering a column in schema-discovery's `group_on_keys`, include all
+  of its keys
 - Use simple `[Measure]` for measure references
 - Use DEFINE for VAR and local MEASURE declarations (single DEFINE block, no commas)
 - Use existing model measures for requested business metrics. Raw aggregation is allowed only when
@@ -233,5 +235,6 @@ tools command's `--limit` validation guard and numeric `overflow` errors.
 | A connector query fails because no Power BI token can be acquired without a sign-in prompt | Follow the recovery text printed with the error; re-running `npx rayfin login` does not fix it. |
 | `query-schema` cannot resolve the connector, or a query names a connector that `rayfin.yml` does not declare | Run `npx rayfin connector list --json` to check declared connectors, then `npx rayfin connector add` to register the intended model |
 | DAX syntax errors | Consult [dax-core-reference.md](./references/dax-core-reference.md) — check reserved keywords, quoting rules, EVALUATE/scalar mistakes |
+| "Column [X] is part of composite key, but not all columns of the composite key are included" | Add every key listed for that column in schema-discovery's `group_on_keys` to the grouping or filter |
 | Unexpected query results | Check filter context, relationship direction, BLANK handling in [dax-core-reference.md](./references/dax-core-reference.md#blank-semantics) |
 | Time intelligence returns wrong values | Check date table prerequisites and critical rules in [dax-time-intelligence.md](./references/dax-time-intelligence.md) |
